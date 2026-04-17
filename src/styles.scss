@@ -1,0 +1,43 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+body.dark-mode {
+  background: #020617;
+  color: #e2e8f0;
+}
+
+body.dark-mode .card {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
+body.dark-mode .muted {
+  color: #94a3b8;
+}
+
+body.dark-mode a {
+  color: #93c5fd;
+}
+
+body.dark-mode .chip {
+  background: rgba(56, 189, 248, 0.18);
+  color: #dbeafe;
+}
+
+body.dark-mode .project,
+body.dark-mode .skill-group,
+body.dark-mode .message-card,
+body.dark-mode .contact-form input,
+body.dark-mode .contact-form textarea {
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  border-color: rgba(100, 116, 139, 0.45);
+}

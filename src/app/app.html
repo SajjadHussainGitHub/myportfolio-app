@@ -1,0 +1,232 @@
+<div class="page-shell">
+  <header class="hero" id="home">
+    <nav class="top-nav">
+      <a href="#home">Home</a><a href="#about">About</a><a href="#experience">Experience</a>
+      <a href="#education">Education</a><a href="#skills">Skills</a><a href="#projects">Projects</a>
+      <a href="#contact">Contact</a><a href="#admin">Admin</a>
+    </nav>
+    <div class="hero-content">
+      <div>
+        <p class="eyebrow">Personal Profile</p>
+        <h1>{{ profile().name }}</h1>
+        <h2>{{ profile().role }}</h2>
+        <p class="hero-summary">{{ profile().summary }}</p>
+        <p class="hero-meta">{{ profile().location }} - {{ profile().availability }}</p>
+        <div class="hero-actions">
+          <button type="button" (click)="downloadResume()">Download Resume</button>
+          <button type="button" class="secondary" (click)="toggleTheme()">{{ isDarkMode() ? 'Light Mode' : 'Dark Mode' }}</button>
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <article><p>Experience</p><strong>{{ experiences().length }}+</strong></article>
+        <article><p>Projects</p><strong>{{ projects().length }}+</strong></article>
+        <article><p>Skill Groups</p><strong>{{ skills().length }}</strong></article>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="card card-highlight" id="about">
+      <div class="section-head"><span class="section-tag">About</span><h3>Crafting digital products with enterprise-level standards</h3></div>
+      <p>I design and deliver modern web applications with maintainable architecture and strong product thinking. I enjoy solving real business problems using reliable engineering practices.</p>
+    </section>
+
+    <section class="card" id="experience">
+      <div class="section-head"><span class="section-tag">Career Journey</span><h3>Experience</h3></div>
+      @for (item of experiences(); track item.company + item.role) {
+      <article class="timeline-item">
+        <div class="timeline-header"><h4>{{ item.role }}</h4><span>{{ item.duration }}</span></div>
+        <p class="muted">{{ item.company }}</p>
+        <ul>@for (highlight of item.highlights; track highlight) { <li>{{ highlight }}</li> }</ul>
+      </article>
+      }
+    </section>
+
+    <section class="card" id="education">
+      <div class="section-head"><span class="section-tag">Academic Foundation</span><h3>Education</h3></div>
+      @for (item of education(); track item.institution + item.degree) {
+      <article class="timeline-item">
+        <div class="timeline-header"><h4>{{ item.degree }}</h4><span>{{ item.duration }}</span></div>
+        <p class="muted">{{ item.institution }}</p><p>{{ item.details }}</p>
+      </article>
+      }
+    </section>
+
+    <section class="card" id="skills">
+      <div class="section-head"><span class="section-tag">Capabilities</span><h3>Skills</h3></div>
+      @if (hasTechnicalSkills()) { <p class="muted">Organized by technical and soft skill categories.</p> }
+      <div class="skill-grid">
+        @for (category of skills(); track category.title) {
+        <article class="skill-group"><h4>{{ category.title }}</h4><div class="chips">@for (skill of category.skills; track skill) { <span class="chip">{{ skill }}</span> }</div></article>
+        }
+      </div>
+    </section>
+
+    <section class="card" id="projects">
+      <div class="section-head"><span class="section-tag">Portfolio</span><h3>Projects Portfolio</h3></div>
+      <div class="projects-grid">
+        @for (project of projects(); track project.title) {
+        <article class="project">
+          <h4>{{ project.title }}</h4><p>{{ project.description }}</p>
+          <div class="chips">@for (tech of project.technologies; track tech) { <span class="chip">{{ tech }}</span> }</div>
+          <div class="links"><a [href]="project.projectUrl" target="_blank" rel="noopener">Live Demo</a><a [href]="project.repositoryUrl" target="_blank" rel="noopener">Repository</a></div>
+        </article>
+        }
+      </div>
+    </section>
+
+    <section class="card" id="contact">
+      <div class="section-head"><span class="section-tag">Get In Touch</span><h3>Contact</h3></div>
+      <p class="muted">Email: <a [href]="'mailto:' + profile().email">{{ profile().email }}</a> | Phone: <a [href]="'tel:' + profile().phone">{{ profile().phone }}</a></p>
+      <form [formGroup]="contactForm" (ngSubmit)="submitContactForm()" class="contact-form">
+        <label>Full Name <input type="text" formControlName="fullName" [class.invalid]="isInvalid('fullName')" /></label>
+        <label>Email <input type="email" formControlName="email" [class.invalid]="isInvalid('email')" /></label>
+        <label>Subject <input type="text" formControlName="subject" [class.invalid]="isInvalid('subject')" /></label>
+        <label>Message <textarea rows="4" formControlName="message" [class.invalid]="isInvalid('message')"></textarea></label>
+        <button type="submit" [disabled]="isSubmitting()">{{ isSubmitting() ? 'Sending...' : 'Send Message' }}</button>
+      </form>
+      @if (feedback()) { <p class="feedback">{{ feedback() }}</p> }
+    </section>
+
+    <section class="card card-admin" id="admin">
+      <div class="section-head"><span class="section-tag">CMS Console</span><h3>Admin Dashboard</h3></div>
+      @if (!isAdminLoggedIn()) {
+      <form [formGroup]="adminLoginForm" (ngSubmit)="adminLogin()" class="contact-form admin-form">
+        <label>Admin Email <input type="email" formControlName="email" /></label>
+        <label>Password <input type="password" formControlName="password" /></label>
+        <button type="submit" [disabled]="adminLoading()">Admin Login</button>
+      </form>
+      } @else {
+      <div class="admin-toolbar">
+        <button type="button" (click)="adminLogout()">Logout</button>
+      </div>
+      <div class="cms-grid">
+        <article class="cms-panel">
+          <h4>Core Profile</h4>
+          <form [formGroup]="cmsProfileForm" class="contact-form compact-form">
+            <label>Full Name <input type="text" formControlName="name" /></label>
+            <label>Role <input type="text" formControlName="role" /></label>
+            <label>Summary <textarea rows="3" formControlName="summary"></textarea></label>
+            <label>Location <input type="text" formControlName="location" /></label>
+            <label>Email <input type="email" formControlName="email" /></label>
+            <label>Phone <input type="text" formControlName="phone" /></label>
+            <label>Availability <input type="text" formControlName="availability" /></label>
+            <label>Resume URL <input type="text" formControlName="resumeUrl" /></label>
+            <label class="checkbox-row">
+              <input type="checkbox" formControlName="darkModeDefault" />
+              <span>Default to dark mode</span>
+            </label>
+          </form>
+        </article>
+
+        <article class="cms-panel">
+          <h4>Social Links</h4>
+          <form [formGroup]="socialForm" class="contact-form compact-form" (ngSubmit)="addSocialLink()">
+            <label>Label <input type="text" formControlName="label" /></label>
+            <label>URL <input type="text" formControlName="url" /></label>
+            <button type="submit">Add Social Link</button>
+          </form>
+          <div class="cms-list">
+            @for (item of cmsSocialLinks(); track item.label + item.url; let i = $index) {
+              <div class="cms-list-item">
+                <span>{{ item.label }} - {{ item.url }}</span>
+                <button type="button" (click)="removeSocialLink(i)">Remove</button>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="cms-panel">
+          <h4>Experience</h4>
+          <form [formGroup]="experienceForm" class="contact-form compact-form" (ngSubmit)="addExperience()">
+            <label>Company <input type="text" formControlName="company" /></label>
+            <label>Role <input type="text" formControlName="role" /></label>
+            <label>Duration <input type="text" formControlName="duration" /></label>
+            <label>Highlights (comma separated) <textarea rows="3" formControlName="highlights"></textarea></label>
+            <button type="submit">Add Experience</button>
+          </form>
+          <div class="cms-list">
+            @for (item of cmsExperiences(); track item.company + item.role; let i = $index) {
+              <div class="cms-list-item">
+                <span>{{ item.role }} at {{ item.company }}</span>
+                <button type="button" (click)="removeExperience(i)">Remove</button>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="cms-panel">
+          <h4>Education</h4>
+          <form [formGroup]="educationForm" class="contact-form compact-form" (ngSubmit)="addEducation()">
+            <label>Institution <input type="text" formControlName="institution" /></label>
+            <label>Degree <input type="text" formControlName="degree" /></label>
+            <label>Duration <input type="text" formControlName="duration" /></label>
+            <label>Details <textarea rows="3" formControlName="details"></textarea></label>
+            <button type="submit">Add Education</button>
+          </form>
+          <div class="cms-list">
+            @for (item of cmsEducation(); track item.institution + item.degree; let i = $index) {
+              <div class="cms-list-item">
+                <span>{{ item.degree }} - {{ item.institution }}</span>
+                <button type="button" (click)="removeEducation(i)">Remove</button>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="cms-panel">
+          <h4>Skill Groups</h4>
+          <form [formGroup]="skillForm" class="contact-form compact-form" (ngSubmit)="addSkillGroup()">
+            <label>Group Title <input type="text" formControlName="title" /></label>
+            <label>Skills (comma separated) <textarea rows="3" formControlName="skills"></textarea></label>
+            <button type="submit">Add Skill Group</button>
+          </form>
+          <div class="cms-list">
+            @for (item of cmsSkills(); track item.title; let i = $index) {
+              <div class="cms-list-item">
+                <span>{{ item.title }} ({{ item.skills.length }} skills)</span>
+                <button type="button" (click)="removeSkillGroup(i)">Remove</button>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="cms-panel">
+          <h4>Projects</h4>
+          <form [formGroup]="projectForm" class="contact-form compact-form" (ngSubmit)="addProject()">
+            <label>Title <input type="text" formControlName="title" /></label>
+            <label>Description <textarea rows="3" formControlName="description"></textarea></label>
+            <label>Technologies (comma separated) <input type="text" formControlName="technologies" /></label>
+            <label>Live URL <input type="text" formControlName="projectUrl" /></label>
+            <label>Repository URL <input type="text" formControlName="repositoryUrl" /></label>
+            <button type="submit">Add Project</button>
+          </form>
+          <div class="cms-list">
+            @for (item of cmsProjects(); track item.title; let i = $index) {
+              <div class="cms-list-item">
+                <span>{{ item.title }}</span>
+                <button type="button" (click)="removeProject(i)">Remove</button>
+              </div>
+            }
+          </div>
+        </article>
+      </div>
+      <div class="publish-row">
+        <button type="button" (click)="publishCmsChanges()" [disabled]="adminLoading()">
+          {{ adminLoading() ? 'Publishing...' : 'Publish Changes' }}
+        </button>
+      </div>
+      <h4>Contact Messages</h4>
+      @if (contactMessages().length === 0) { <p class="muted">No messages yet.</p> } @else {
+      <div class="messages">@for (message of contactMessages(); track message._id) { <article class="message-card"><p><strong>{{ message.fullName }}</strong> ({{ message.email }})</p><p><strong>{{ message.subject }}</strong></p><p>{{ message.message }}</p></article> }</div>
+      }
+      }
+      @if (statusMessage()) { <p class="feedback">{{ statusMessage() }}</p> }
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="social-links">@for (link of profile().socialLinks; track link.label) { <a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a> }</div>
+    <p>Copyright {{ currentYear }} {{ profile().name }}</p>
+  </footer>
+</div>
